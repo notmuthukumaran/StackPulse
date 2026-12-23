@@ -24,3 +24,17 @@ class Incident(models.Model):
     started = models.DateTimeField()
     recovered = models.DateTimeField(null=True,blank=True)
     reason = models.CharField(max_length=250)
+
+class Application(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    name = models.CharField(max_length=100)
+    def __str__(self): return self.name
+
+class Component(models.Model):
+    application = models.ForeignKey(Application, on_delete=models.CASCADE, related_name='components')
+    monitor = models.OneToOneField(Monitor, on_delete=models.CASCADE, related_name='component')
+
+class Deployment(models.Model):
+    application = models.ForeignKey(Application, on_delete=models.CASCADE, related_name='deployments')
+    version = models.CharField(max_length=100)
+    deployed_at = models.DateTimeField()

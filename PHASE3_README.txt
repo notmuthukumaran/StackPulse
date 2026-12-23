@@ -1,0 +1,1 @@
+Merge into existing Phase 2 project. Stop both processes. Run python manage.py makemigrations monitors, python manage.py migrate, python manage.py check. Restart server and worker. Applications groups existing monitors; deployment comparison uses 24-hour windows. No email alerts in this upgrade. Runtime not tested in generation environment.

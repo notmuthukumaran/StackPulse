@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h1>Applications</h1><section><h2>Create application</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button>Create</button></form></section><section>{% for app in apps %}<p><a href="{% url 'application_detail' app.pk %}">{{ app.name }}</a></p>{% empty %}<p>No applications yet.</p>{% endfor %}</section>{% endblock %}
