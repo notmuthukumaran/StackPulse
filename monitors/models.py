@@ -38,3 +38,23 @@ class Deployment(models.Model):
     application = models.ForeignKey(Application, on_delete=models.CASCADE, related_name='deployments')
     version = models.CharField(max_length=100)
     deployed_at = models.DateTimeField()
+
+
+class AlertPreference(models.Model):
+    owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    email = models.EmailField(blank=True)
+    email_enabled = models.BooleanField(default=False)
+    telegram_chat_id = models.CharField(max_length=40, blank=True)
+    telegram_enabled = models.BooleanField(default=False)
+    slow_ms = models.PositiveIntegerField(default=2000)
+
+class Notification(models.Model):
+    monitor = models.ForeignKey(Monitor, on_delete=models.CASCADE, related_name='notifications')
+    kind = models.CharField(max_length=20)
+    message = models.CharField(max_length=500)
+    created = models.DateTimeField(auto_now_add=True)
+    read = models.BooleanField(default=False)
+    email_status = models.CharField(max_length=20, default='disabled')
+    telegram_status = models.CharField(max_length=20, default='disabled')
+    class Meta:
+        ordering = ['-id']

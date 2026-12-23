@@ -5,3 +5,6 @@ urlpatterns=[path('admin/',admin.site.urls),path('accounts/',include('django.con
 
 from monitors import application_views
 urlpatterns += [path('applications/',application_views.applications,name='applications'),path('applications/<int:pk>/',application_views.application_detail,name='application_detail')]
+
+from monitors import notification_views as nv
+urlpatterns += [path('notifications/',nv.notifications,name='notifications'),path('notifications/read/',nv.mark_read,name='mark_read'),path('notifications/preferences/',nv.preferences,name='preferences')]

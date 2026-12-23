@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block content %}
+<h1>Notifications</h1><a class="btn" href="{% url 'preferences' %}">Alert preferences</a>
+<form method="post" action="{% url 'mark_read' %}">{% csrf_token %}<button>Mark all as read</button></form>
+{% for n in notifications %}<section><strong>{{ n.kind }} {% if not n.read %}· Unread{% endif %}</strong><p>{{ n.message }}</p><small>{{ n.created }} · Email: {{ n.email_status }} · Telegram: {{ n.telegram_status }}</small></section>{% empty %}<p>No alerts yet.</p>{% endfor %}{% endblock %}

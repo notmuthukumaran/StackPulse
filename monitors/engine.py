@@ -4,6 +4,7 @@ from urllib.parse import urlsplit
 from django.db import transaction
 from django.utils import timezone
 from .models import Monitor, Check, Incident
+from .alerts import evaluate
 
 def target(url):
     u = urlsplit(url)
@@ -39,4 +40,5 @@ def run_check(monitor):
         m.last_checked=result.checked_at; m.save(update_fields=['last_checked'])
         if ok: m.incidents.filter(recovered__isnull=True).update(recovered=result.checked_at)
         elif not m.incidents.filter(recovered__isnull=True).exists(): Incident.objects.create(monitor=m,started=result.checked_at,reason=error)
+        evaluate(m, result)
     return result
