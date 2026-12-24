@@ -4,6 +4,10 @@
 
 StackPulse is a Django application for monitoring multiple publicly accessible websites and HTTP API endpoints from one dashboard. A separate background worker performs periodic checks, stores response times, detects incidents and generates alerts. The REST API makes monitoring data accessible to authorized software.
 
+## Project status
+
+Local-first portfolio project: run the Django web application and monitoring worker on your computer. Deployment configuration is included, but the hosted demo is not currently live. The Render build, Supabase authentication, database migrations and operator bootstrap succeeded; the hosted monitoring worker still needs troubleshooting.
+
 ## Features
 
 - User accounts and ownership-based monitor access
@@ -33,7 +37,27 @@ flowchart LR
 
 The endpoint being monitored does not need to integrate with the StackPulse API. For component-level monitoring, the target application must expose suitable health endpoints. The StackPulse API allows external software to retrieve and manage the monitoring data.
 
-## Local setup (Windows / Git Bash)
+## Run an existing local installation (Windows / Git Bash)
+
+Open two terminals in the project root.
+
+**Terminal 1 — Web application**
+
+```bash
+source venv/Scripts/activate
+python manage.py runserver
+```
+
+**Terminal 2 — Monitoring worker**
+
+```bash
+source venv/Scripts/activate
+python -u manage.py monitor_worker
+```
+
+Visit http://127.0.0.1:8000/ and sign in. Keep both terminals running for the duration of the demo.
+
+## First-time setup (Windows / Git Bash)
 
 ```bash
 python -m venv venv
@@ -42,7 +66,7 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Create a PostgreSQL database named `stackpulse_db` (using pgAdmin if preferred), then configure the database variables in your private `.env`. Do not commit `.env`. Generate a unique secret key with `python -c "import secrets; print(secrets.token_urlsafe(50))"`.
+Create a PostgreSQL database named `stackpulse_db` (using pgAdmin if preferred), then configure the database variables in your private `.env`. Only copy the example environment file for a fresh installation; preserve an existing `.env` and database. Do not commit `.env`. Generate a unique secret key with `python -c "import secrets; print(secrets.token_urlsafe(50))"`.
 
 ```bash
 python manage.py migrate
@@ -89,7 +113,7 @@ The automated suite covers analytics, alert transitions, API access/CRUD, UI ren
 
 ## Deployment
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for an HTTPS demo on Render, PostgreSQL, build and startup commands, an optional separate always-on worker, and operational limitations. Do not expose development settings to the public internet.
+See [DEPLOYMENT.md](DEPLOYMENT.md) for optional Render deployment instructions, production settings, build/start commands, and operational limitations. An external PostgreSQL provider such as Supabase can supply `DATABASE_URL`. The free web service is not an always-on monitoring platform: its bundled worker stops while the service sleeps. The current hosted worker startup issue is unresolved, so use the local demonstration above. Do not expose development settings to the public internet.
 
 ## Project structure
 
