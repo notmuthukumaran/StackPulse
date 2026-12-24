@@ -1,1 +1,8 @@
-{% extends 'base.html' %}{% block content %}<h1>Applications</h1><section><h2>Create application</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button>Create</button></form></section><section>{% for app in apps %}<p><a href="{% url 'application_detail' app.pk %}">{{ app.name }}</a></p>{% empty %}<p>No applications yet.</p>{% endfor %}</section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Applications · StackPulse{% endblock %}
+{% block breadcrumb %}Applications{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Applications</h1><p>Group related monitors and track deployments together.</p></div></div>
+<div class="grid2"><section class="panel"><h2 class="section-title">Create application</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button>＋ Create application</button></form></section>
+<section class="panel"><h2 class="section-title">Your applications</h2><div class="item-list">{% for app in apps %}<a class="link-card" href="{% url 'application_detail' app.pk %}"><span>{{ app.name }}</span><span>→</span></a>{% empty %}<p class="muted">No applications created yet.</p>{% endfor %}</div></section></div>
+{% endblock %}

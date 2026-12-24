@@ -1,4 +1,12 @@
-{% extends 'base.html' %}{% block content %}
-<h1>Notifications</h1><a class="btn" href="{% url 'preferences' %}">Alert preferences</a>
-<form method="post" action="{% url 'mark_read' %}">{% csrf_token %}<button>Mark all as read</button></form>
-{% for n in notifications %}<section><strong>{{ n.kind }} {% if not n.read %}· Unread{% endif %}</strong><p>{{ n.message }}</p><small>{{ n.created }} · Email: {{ n.email_status }} · Telegram: {{ n.telegram_status }}</small></section>{% empty %}<p>No alerts yet.</p>{% endfor %}{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Notifications · StackPulse{% endblock %}
+{% block breadcrumb %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Notifications</h1><p>{{ unread_alerts }} unread · Recent downtime, recovery and performance alerts</p></div><div class="actions"><form method="post" action="{% url 'mark_read' %}">{% csrf_token %}<button class="secondary">Mark all as read</button></form><a class="btn" href="{% url 'preferences' %}">Alert preferences</a></div></div>
+<div class="item-list">
+{% for n in notifications %}<article class="notification {% if not n.read %}unread{% endif %}">
+  <span class="notification-icon" aria-hidden="true">{% if n.kind == 'down' %}<span class="bad">!</span>{% elif n.kind == 'recovery' %}<span class="good">✓</span>{% elif n.kind == 'slow' %}<span class="warning">◷</span>{% else %}✓{% endif %}</span>
+  <div class="notification-main"><strong>{% if n.kind == 'down' %}Website down{% elif n.kind == 'recovery' %}Website recovered{% elif n.kind == 'slow' %}Slow response{% elif n.kind == 'speed_recovery' %}Response speed recovered{% else %}{{ n.kind }}{% endif %}</strong>{% if not n.read %} <span class="badge healthy">Unread</span>{% endif %}<p>{{ n.message }}</p><div class="notification-meta"><span>{{ n.created|date:"d M Y, H:i:s" }}</span><span>Email: {{ n.email_status }}</span><span>Telegram: {{ n.telegram_status }}</span><a href="{% url 'detail' n.monitor_id %}">View monitor ↗</a></div></div>
+</article>{% empty %}<section class="empty"><strong>No alerts yet</strong>New incident and performance notifications will appear here.</section>{% endfor %}
+</div>
+{% endblock %}

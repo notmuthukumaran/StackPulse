@@ -1,1 +1,3 @@
-{% extends 'base.html' %}{% block content %}<section><h1>Sign in</h1><form method="post">{% csrf_token %}{{ form.as_p }}<button>Login</button></form><p><a href="{% url 'signup' %}">Create account</a></p></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Sign in · StackPulse{% endblock %}
+{% block content %}<section class="panel login-card"><h1>Welcome back</h1><p class="muted">Sign in to monitor your applications.</p><form method="post">{% csrf_token %}{{ form.as_p }}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button>Sign in</button></form>{% if allow_public_signup %}<p class="space-top">New to StackPulse? <a href="{% url 'signup' %}">Create account</a></p>{% else %}<p class="space-top muted">Contact your StackPulse administrator for an account.</p>{% endif %}</section>{% endblock %}

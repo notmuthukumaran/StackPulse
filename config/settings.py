@@ -43,3 +43,24 @@ REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 SPECTACULAR_SETTINGS = {'TITLE': 'StackPulse API', 'VERSION': '1.0.0', 'SERVE_INCLUDE_SCHEMA': False}
+
+
+# Phase 7: trusted deployment defaults. Development remains unchanged.
+ALLOW_PUBLIC_SIGNUP = os.getenv('ALLOW_PUBLIC_SIGNUP', str(DEBUG)).lower() == 'true'
+MONITOR_RESTRICT_HOSTS = os.getenv('MONITOR_RESTRICT_HOSTS', str(not DEBUG)).lower() == 'true'
+MONITOR_ALLOWED_HOSTS = {
+    item.strip().rstrip('.').encode('idna').decode('ascii').lower()
+    for item in os.getenv('MONITOR_ALLOWED_HOSTS', '').split(',') if item.strip()
+}
+REST_FRAMEWORK['DEFAULT_THROTTLE_CLASSES'] = ['rest_framework.throttling.UserRateThrottle']
+REST_FRAMEWORK['DEFAULT_THROTTLE_RATES'] = {'user': '120/min'}
+if not DEBUG:
+    from django.core.exceptions import ImproperlyConfigured
+    if SECRET_KEY in ('local-development-only-change-me', 'replace-with-local-random-secret') or len(SECRET_KEY) < 50:
+        raise ImproperlyConfigured('Set a unique, random SECRET_KEY of at least 50 characters in production.')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = True
+
+TEMPLATES[0]['OPTIONS']['context_processors'].append('monitors.security.template_policy')
+SPECTACULAR_SETTINGS['SERVE_PERMISSIONS'] = ['rest_framework.permissions.IsAuthenticated']

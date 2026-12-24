@@ -6,22 +6,47 @@ from django.db.models import Avg,Count,Q
 from rest_framework.decorators import api_view,permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from .models import Monitor
+from .models import Monitor, Incident, Check
 from .forms import MonitorForm
 from .analytics import explain, health_score
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseForbidden
+from django.conf import settings
 import csv
 
 def signup(request):
+    if not settings.ALLOW_PUBLIC_SIGNUP:
+        return HttpResponseForbidden("Registration is disabled. Contact the StackPulse administrator.")
     form=UserCreationForm(request.POST or None)
     if request.method=='POST' and form.is_valid(): form.save(); return redirect('login')
     return render(request,'form.html',{'form':form,'heading':'Create account'})
 @login_required
 def dashboard(request):
-    monitors=Monitor.objects.filter(owner=request.user).annotate(total=Count('checks'),passed=Count('checks',filter=Q(checks__success=True)),avg=Avg('checks__response_ms',filter=Q(checks__success=True)))
-    rows=[]
-    for m in monitors: rows.append({'monitor':m,'latest':m.checks.first(),'score':health_score(list(m.checks.all()[:100])),'uptime':round(100*m.passed/m.total,2) if m.total else None})
-    return render(request,'dashboard.html',{'rows':rows})
+    monitors = Monitor.objects.filter(owner=request.user).annotate(
+        total=Count('checks'),
+        passed=Count('checks', filter=Q(checks__success=True)),
+        avg=Avg('checks__response_ms', filter=Q(checks__success=True))
+    ).order_by('name', 'id')
+    rows = []
+    counts = dict(healthy=0, failed=0, paused=0, pending=0)
+    total = passed = 0
+    for m in monitors:
+        checks = list(m.checks.all()[:100])
+        latest = checks[0] if checks else None
+        status = 'paused' if not m.active else 'pending' if not latest else 'healthy' if latest.success else 'failed'
+        counts[status] += 1
+        total += m.total
+        passed += m.passed
+        rows.append({
+            'monitor': m, 'latest': latest, 'status': status,
+            'score': health_score(checks),
+            'uptime': round(100*m.passed/m.total, 2) if m.total else None,
+        })
+    recent = Check.objects.filter(monitor__owner=request.user).select_related('monitor')[:4]
+    open_count = Incident.objects.filter(monitor__owner=request.user, recovered__isnull=True).count()
+    context = dict(rows=rows, counts=counts, total_monitors=len(rows), open_count=open_count,
+                   success_rate=round(100*passed/total, 2) if total else None, recent=recent)
+    return render(request, 'dashboard.html', context)
+
 @login_required
 def edit(request,pk=None):
     m=get_object_or_404(Monitor,pk=pk,owner=request.user) if pk else Monitor(owner=request.user)

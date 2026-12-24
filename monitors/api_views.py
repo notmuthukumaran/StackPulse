@@ -1,4 +1,5 @@
-from urllib.parse import urlsplit
+from django.core.exceptions import ValidationError
+from .security import validate_monitor_url
 from rest_framework import serializers, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -13,11 +14,9 @@ class MonitorSerializer(serializers.ModelSerializer):
 
     def validate_url(self, value):
         try:
-            u = urlsplit(value)
-            if (u.scheme not in ('http','https') or not u.hostname or u.username or u.password or u.fragment or u.port not in (None, 443 if u.scheme == 'https' else 80)):
-                raise ValueError()
-        except ValueError:
-            raise serializers.ValidationError('Use HTTP(S), standard ports, no credentials or fragments.')
+            validate_monitor_url(value)
+        except ValidationError as exc:
+            raise serializers.ValidationError(exc.messages) from None
         return value
 
 class CheckSerializer(serializers.ModelSerializer):

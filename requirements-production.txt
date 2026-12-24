@@ -1,0 +1,5 @@
+-r requirements.txt
+gunicorn>=23,<25
+whitenoise>=6.8,<7
+dj-database-url>=2.3,<4
+drf-spectacular-sidecar>=2025.1
